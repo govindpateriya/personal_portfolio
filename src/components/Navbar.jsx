@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Magnetic } from './Magnetic';
 
 export const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -7,65 +9,121 @@ export const Navbar = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+      setScrolled(window.scrollY > 40);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const navLinks = [
     { name: 'Home', href: '#home' },
     { name: 'About', href: '#about' },
-    { name: 'Skills', href: '#skills' },
     { name: 'Experience', href: '#experience' },
     { name: 'Projects', href: '#projects' },
-    { name: 'Education', href: '#education' },
     { name: 'Contact', href: '#contact' },
   ];
 
   return (
-    <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-background/90 backdrop-blur-md border-b border-accent/20 py-4' : 'bg-transparent py-6'}`}>
-      <div className="container mx-auto px-6 flex justify-between items-center">
-        <a href="#home" className="text-3xl font-sans font-black text-accent tracking-tighter neon-glow italic">Opti<span className="font-mono text-foreground not-italic opacity-40">Node</span></a>
+    <>
+      <nav
+        id="navbar"
+        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+          scrolled
+            ? 'bg-bg-dark/80 backdrop-blur-2xl border-b border-[rgba(139,92,246,0.15)] py-3.5'
+            : 'bg-transparent py-5'
+        }`}
+      >
+        <div className="container mx-auto px-6 flex justify-between items-center max-w-6xl">
+          {/* Logo: Stylized "G" Monogram */}
+          <a href="#home" className="group flex items-center gap-2.5" id="logo">
+            <div className="w-10 h-10 rounded-xl bg-bg-deep border border-card-border flex items-center justify-center shadow-[0_0_15px_rgba(124,58,237,0.2)] group-hover:border-accent-purple/50 group-hover:shadow-[0_0_25px_rgba(124,58,237,0.35)] transition-all duration-300">
+              <span className="text-xl font-heading font-black gradient-text select-none">
+                G
+              </span>
+            </div>
+          </a>
 
-        {/* Desktop Nav */}
-        <div className="hidden md:flex gap-10">
-          {navLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              className="text-[10px] font-mono uppercase tracking-[0.2em] text-foreground/70 hover:text-accent transition-colors relative group font-bold"
-            >
-              {link.name}
-              <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-accent transition-all group-hover:w-full shadow-[0_0_12px_#00ffd1]"></span>
-            </a>
-          ))}
+          {/* Desktop Nav Links */}
+          <div className="hidden md:flex items-center gap-8">
+            {navLinks.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                className="nav-link-underline text-xs font-body uppercase tracking-[0.18em] text-text-purple/80 hover:text-accent-pink transition-colors font-semibold py-1.5"
+                id={`nav-${link.name.toLowerCase()}`}
+              >
+                {link.name}
+              </a>
+            ))}
+          </div>
+
+          {/* Mobile Toggle */}
+          <button
+            className="md:hidden w-10 h-10 rounded-xl bg-bg-deep border border-card-border flex items-center justify-center text-text-white hover:text-accent-pink transition-colors"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label="Toggle menu"
+            id="mobile-menu-toggle"
+          >
+            {isOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
+      </nav>
 
-        {/* Mobile Toggle */}
-        <button
-          className="md:hidden text-foreground hover:text-accent transition-colors"
-          onClick={() => setIsOpen(!isOpen)}
-        >
-          {isOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
-      </div>
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, x: '100%' }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: '100%' }}
+            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+            className="fixed inset-y-0 right-0 w-full sm:w-80 bg-bg-deep/98 backdrop-blur-2xl border-l border-card-border z-[60] p-8 flex flex-col md:hidden"
+            id="mobile-menu"
+          >
+            <div className="flex justify-between items-center mb-16 mt-4">
+              <span className="text-xl font-heading font-extrabold gradient-text">Menu</span>
+              <button
+                onClick={() => setIsOpen(false)}
+                className="w-10 h-10 rounded-xl bg-bg-dark border border-card-border flex items-center justify-center text-text-white hover:text-accent-pink"
+                aria-label="Close menu"
+              >
+                <X size={20} />
+              </button>
+            </div>
 
-      {/* Mobile Menu */}
-      <div className={`md:hidden fixed inset-0 bg-background/98 backdrop-blur-3xl z-40 transition-transform duration-500 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
-        <div className="flex flex-col items-center justify-center h-full gap-10">
-          {navLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              className="text-2xl font-mono uppercase tracking-[0.3em] text-foreground hover:text-accent transition-all neon-glow font-bold italic"
-              onClick={() => setIsOpen(false)}
+            <div className="flex flex-col gap-8 mb-auto">
+              {navLinks.map((link, idx) => (
+                <motion.a
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.08 }}
+                  key={link.name}
+                  href={link.href}
+                  className="text-2xl font-heading font-bold text-text-white hover:text-accent-pink transition-colors w-fit"
+                  onClick={() => setIsOpen(false)}
+                >
+                  {link.name}
+                </motion.a>
+              ))}
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.4 }}
+              className="mt-auto border-t border-card-border/40 pt-8"
             >
-              {link.name}
-            </a>
-          ))}
-        </div>
-      </div>
-    </nav>
+              <a
+                href="#contact"
+                className="w-full py-4 rounded-xl bg-gradient-to-r from-accent-purple to-accent-pink text-text-white font-body font-bold uppercase tracking-widest text-xs text-center block hover:opacity-90 transition-opacity"
+                onClick={() => setIsOpen(false)}
+              >
+                Get In Touch
+              </a>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };

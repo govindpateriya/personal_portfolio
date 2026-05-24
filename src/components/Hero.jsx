@@ -1,156 +1,234 @@
-import React from 'react';
-import { Mail, MapPin, ChevronDown, Terminal, Zap, Code, Layout, Server, Cpu } from 'lucide-react';
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import React, { useState, useEffect, useRef } from 'react';
+import { ArrowRight, Download } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Magnetic } from './Magnetic';
+import { Starfield } from './Starfield';
+import avatarImg from '../assets/avatar.png';
 
-const MagneticButton = ({ children, className, href }) => {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const mouseX = useSpring(x, { stiffness: 150, damping: 15 });
-  const mouseY = useSpring(y, { stiffness: 150, damping: 15 });
+/* ── Counter sub-component ── */
+const Counter = ({ end, suffix, label }) => {
+  const [count, setCount] = useState(0);
+  const ref = useRef(null);
+  const [started, setStarted] = useState(false);
 
-  const handleMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    x.set(e.clientX - (rect.left + rect.width / 2));
-    y.set(e.clientY - (rect.top + rect.height / 2));
-  };
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !started) setStarted(true);
+      },
+      { threshold: 0.5 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [started]);
 
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
+  useEffect(() => {
+    if (!started) return;
+    const endVal = parseInt(end, 10);
+    const duration = 2000;
+    const step = endVal / (duration / 16);
+    let current = 0;
+
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= endVal) {
+        setCount(endVal);
+        clearInterval(timer);
+      } else {
+        setCount(Math.floor(current));
+      }
+    }, 16);
+
+    return () => clearInterval(timer);
+  }, [started, end]);
 
   return (
-    <motion.a
-      href={href}
-      style={{ x: mouseX, y: mouseY }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className={className}
-    >
-      {children}
-    </motion.a>
+    <div ref={ref} className="text-center">
+      <span className="text-3xl md:text-4xl font-heading font-extrabold gradient-text">
+        {count}{suffix}
+      </span>
+      <p className="text-xs text-text-muted mt-1 font-body">{label}</p>
+    </div>
   );
 };
 
+/* ── Hero section ── */
 export const Hero = () => {
-  const [tagline, setTagline] = React.useState('');
-  const fullTagline = 'React.js & MERN Stack Developer';
+  const [subText, setSubText] = useState('');
+  const fullText = "I'm a Frontend Engineer.";
 
-  React.useEffect(() => {
+  useEffect(() => {
     let index = 0;
-    const interval = setInterval(() => {
-      setTagline(fullTagline.slice(0, index));
-      index++;
-      if (index > fullTagline.length) clearInterval(interval);
-    }, 100);
-    return () => clearInterval(interval);
+    let isDeleting = false;
+    let timer;
+
+    const tick = () => {
+      if (!isDeleting) {
+        setSubText(fullText.substring(0, index + 1));
+        index++;
+        if (index === fullText.length) {
+          isDeleting = true;
+          timer = setTimeout(tick, 3000);
+        } else {
+          timer = setTimeout(tick, 90);
+        }
+      } else {
+        setSubText(fullText.substring(0, index - 1));
+        index--;
+        if (index === 0) {
+          isDeleting = false;
+          timer = setTimeout(tick, 500);
+        } else {
+          timer = setTimeout(tick, 45);
+        }
+      }
+    };
+
+    timer = setTimeout(tick, 800);
+    return () => clearTimeout(timer);
   }, []);
 
   return (
-    <section id="home" className="relative min-h-screen flex flex-col justify-center items-center px-6 text-center overflow-hidden bg-background">
-      {/* Velocity Background */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(0,255,209,0.03),transparent_70%)]"></div>
-      <div className="absolute top-0 left-0 w-full h-full opacity-10">
-        <div className="absolute top-0 left-1/4 w-px h-full bg-gradient-to-b from-transparent via-accent to-transparent animate-pulse [animation-duration:3s]"></div>
-        <div className="absolute top-0 right-1/4 w-px h-full bg-gradient-to-b from-transparent via-accent to-transparent animate-pulse [animation-duration:5s]"></div>
-      </div>
+    <section
+      id="home"
+      className="relative min-h-screen flex items-center justify-center px-6 pt-24 pb-20 overflow-hidden"
+    >
+      {/* Starfield background */}
+      <Starfield />
 
-      <div className="relative z-10 max-w-6xl w-full">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-20">
-          <div className="text-left flex-1 speed-fade-in mt-20">
-            <p className="text-accent font-mono uppercase tracking-[0.5em] mb-8 text-xs font-bold flex items-center gap-4">
-              <span className="w-12 h-px bg-accent/20 mt-1"></span>
-              Optimization_Architect
-            </p>
+      {/* Radial glows */}
+      <div className="absolute top-1/3 left-1/4 w-[600px] h-[600px] radial-glow-purple opacity-40 pointer-events-none"></div>
+      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] radial-glow-pink opacity-20 pointer-events-none"></div>
 
-            <h1 className="text-7xl md:text-9xl mb-10 leading-[0.9] tracking-tighter text-foreground neon-glow premium-name">
-              Govind<br />
-              <span className="text-accent italic font-light">Pateriya</span>
-            </h1>
+      <div className="relative z-10 max-w-6xl w-full mx-auto">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-14 lg:gap-20">
 
-            <div className="mb-12 min-h-[40px]">
-              <p className="text-xl md:text-3xl text-foreground/60 font-mono font-medium tracking-tight terminal-text">
-                {tagline}
-              </p>
-            </div>
+          {/* ─── Left Column: Text ─── */}
+          <div className="flex-1 text-center lg:text-left flex flex-col items-center lg:items-start order-2 lg:order-1">
 
-            {/* Metric Bar */}
-            <div className="flex flex-wrap gap-8 mb-16 py-6 border-y border-white/5 bg-accent/5 backdrop-blur-sm px-8 opacity-80">
-              <div className="flex items-center gap-3">
-                <Zap size={16} className="text-accent" />
-                <span className="text-[10px] font-mono font-bold text-foreground/70 uppercase tracking-widest">30% Faster Loads</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <Cpu size={16} className="text-accent" />
-                <span className="text-[10px] font-mono font-bold text-foreground/70 uppercase tracking-widest">10,000+ Users Managed</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <Layout size={16} className="text-accent" />
-                <span className="text-[10px] font-mono font-bold text-foreground/70 uppercase tracking-widest">25% Faster Delivery</span>
-              </div>
-            </div>
+            {/* Badge pill */}
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2, duration: 0.6 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent-purple/10 border border-accent-purple/25 mb-6"
+              id="hero-badge"
+            >
+              <span className="text-xs font-body font-medium text-text-purple tracking-wide">
+                👋 Available for work
+              </span>
+            </motion.div>
 
-            <div className="flex flex-col sm:flex-row gap-8">
-              <MagneticButton
-                href="#projects"
-                className="px-12 py-5 bg-accent text-background font-mono font-bold uppercase tracking-[0.3em] hover:shadow-[0_0_30px_rgba(0,255,209,0.4)] transition-all text-sm rounded-none inline-block text-center shadow-lg"
-              >
-                VIEW_PROJECTS.SH
-              </MagneticButton>
-              <MagneticButton
-                href="#contact"
-                className="px-12 py-5 border border-white/10 text-foreground/70 font-mono font-bold uppercase tracking-[0.3em] hover:border-accent hover:text-accent transition-all text-sm rounded-none text-center inline-block"
-              >
-                INITIATE_LINK
-              </MagneticButton>
-            </div>
+            {/* Main heading */}
+            <motion.h1
+              initial={{ opacity: 0, y: 25 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.8 }}
+              className="text-4xl sm:text-5xl md:text-[64px] font-extrabold leading-[1.08] tracking-tight mb-5 font-heading"
+              id="hero-heading"
+            >
+              <span className="gradient-text">Building fast, scalable</span><br />
+              <span className="gradient-text">web experiences.</span>
+            </motion.h1>
+
+            {/* Typewriter subheading */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5, duration: 0.5 }}
+              className="h-10 mb-5 flex items-center justify-center lg:justify-start"
+            >
+              <h2 className="text-xl md:text-2xl font-body text-text-purple typewriter-cursor font-medium">
+                {subText}
+              </h2>
+            </motion.div>
+
+            {/* Description */}
+            <motion.p
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6, duration: 0.6 }}
+              className="text-base md:text-lg text-text-purple/80 leading-relaxed font-body max-w-xl mb-10"
+            >
+              Frontend Engineer with 3 years of experience building
+              scalable, production-grade web applications serving
+              10,000+ active users. Deep expertise in React.js, Vue.js,
+              Next.js, and Micro-Frontend architecture.
+            </motion.p>
+
+            {/* CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.75, duration: 0.8 }}
+              className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto"
+            >
+              <Magnetic range={50} strength={0.3}>
+                <a
+                  href="#projects"
+                  className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-accent-purple to-accent-violet text-text-white font-body font-bold text-sm hover:shadow-[0_0_30px_rgba(124,58,237,0.4)] transition-all duration-300 flex items-center justify-center gap-2"
+                  id="cta-projects"
+                >
+                  View Projects
+                  <ArrowRight size={16} />
+                </a>
+              </Magnetic>
+              <Magnetic range={50} strength={0.3}>
+                <a
+                  href="https://drive.google.com/file/d/1Qv4uBkbrdF2AI7bOSJWLa2MXtDlTuswT/view?usp=drive_link"
+                  className="px-7 py-3.5 rounded-xl bg-transparent border border-card-border text-text-purple font-body font-bold text-sm hover:border-accent-pink/50 hover:text-accent-pink transition-all duration-300 flex items-center justify-center gap-2 backdrop-blur-sm"
+                  id="cta-resume"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Download Resume
+                  <Download size={16} />
+                </a>
+              </Magnetic>
+            </motion.div>
           </div>
 
-          {/* Glassmorphic Code Snippet */}
-          <div className="hidden lg:block flex-1 max-w-md speed-fade-in [animation-delay:400ms]">
-            <div className="glass-card p-8 rounded-none border border-white/10 relative overflow-hidden shadow-2xl group hover:border-accent/40 transition-all duration-500">
-              <div className="flex gap-2 mb-6 border-b border-white/5 pb-4">
-                <div className="w-3 h-3 rounded-full bg-red-500/50"></div>
-                <div className="w-3 h-3 rounded-full bg-yellow-500/50"></div>
-                <div className="w-3 h-3 rounded-full bg-green-500/50"></div>
-                <span className="ml-auto text-[10px] font-mono text-foreground/20 uppercase tracking-widest">profile.sys</span>
-              </div>
-              <pre className="text-left font-mono text-sm leading-relaxed text-foreground/60 overflow-hidden">
-                <code className="block">
-                  <span className="text-accent">const</span> <span className="text-foreground/90">developer</span> = &#123;
-                  <br />
-                  &nbsp;&nbsp;name: <span className="text-foreground/90">"Govind Pateriya"</span>,
-                  <br />
-                  &nbsp;&nbsp;role: <span className="text-foreground/90">"Frontend Developer | React Js Developer"</span>,
-                  <br />
-                  &nbsp;&nbsp;specialty: <span className="text-foreground/90">"MERN Master"</span>
-                  <br />
-                  &#125;;
-                  <br />
-                  <br />
-                  <span className="text-accent">while</span> (<span className="text-foreground/90">active</span>) &#123;
-                  <br />
-                  &nbsp;&nbsp;<span className="text-foreground/90">optimize</span>(<span className="text-foreground/90">vitals</span>);
-                  <br />
-                  &nbsp;&nbsp;<span className="text-foreground/90">scale</span>(<span className="text-foreground/90">infrastructure</span>);
-                  <br />
-                  &#125;
-                </code>
-              </pre>
-            </div>
-          </div>
+          {/* ─── Right Column: Avatar ─── */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            className="relative flex-shrink-0 order-1 lg:order-2"
+          >
+            {/* Radial glow bloom */}
+            <div className="absolute inset-0 rounded-full bg-accent-purple/15 blur-3xl scale-125 pointer-events-none"></div>
+
+            {/* Rotating dashed border ring */}
+            <div className="absolute -inset-5 rounded-full border-2 border-dashed border-accent-purple/30 animate-dash-rotate pointer-events-none"></div>
+
+            {/* Solid glowing ring */}
+            <div className="absolute -inset-2 rounded-full border border-accent-purple/20 pointer-events-none"></div>
+
+            {/* Avatar */}
+            {/* <div className="w-52 h-52 md:w-64 md:h-64 rounded-full overflow-hidden border-2 border-accent-purple/60 shadow-[0_0_40px_rgba(124,58,237,0.3)] bg-bg-deep relative z-10">
+              <img
+                src={avatarImg}
+                alt="Govind Pateriya"
+                className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700 ease-out hover:scale-105"
+                loading="eager"
+              />
+            </div> */}
+          </motion.div>
         </div>
 
-        <div className="mt-32 mb-5 flex justify-center gap-14 text-foreground/10 speed-fade-in [animation-delay:800ms]">
-          <a href="https://github.com/govindpateriya" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors"><Terminal size={24} /></a>
-          <a href="https://www.linkedin.com/in/govind-r-pateriya-97842a218/" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors"><Zap size={24} /></a>
-          <a href="mailto:govpateriya07@gmail.com" className="hover:text-accent transition-colors"><Mail size={24} /></a>
-        </div>
+        {/* ─── Stats Row ─── */}
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1, duration: 0.8 }}
+          className="mt-20 glass-card rounded-2xl p-8 md:p-10 grid grid-cols-3 gap-6 md:gap-12 max-w-2xl mx-auto lg:mx-0"
+          id="hero-stats"
+        >
+          <Counter end="3" suffix=" Years" label="Experience" />
+          <Counter end="10000" suffix="+" label="Active Users" />
+          <Counter end="30" suffix="%" label="Faster Load Times" />
+        </motion.div>
       </div>
-
-      <a href="#about" className="absolute bottom-12 left-1/2 -translate-x-1/2 text-accent/20 hover:text-accent transition-all animate-bounce">
-        <ChevronDown size={44} />
-      </a>
     </section>
   );
 };
