@@ -1,16 +1,25 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Copy, CornerDownLeft, Download, FileText, Hash, Mail, MessageSquare, Moon, Search } from 'lucide-react';
-import { navLinks, profile, socials } from '../data/portfolio';
+import { navLinks, profile, projects, socials } from '../data/portfolio';
 import { copyEmail, openExternal, scrollToSection } from '../lib/actions';
 import { toggleTheme } from '../lib/theme';
 import { kbd } from '../lib/styles';
 import { GithubIcon, LinkedinIcon } from './icons';
 
 const SOCIAL_ICONS = { github: GithubIcon, linkedin: LinkedinIcon };
-const GROUPS = ['Navigate', 'Actions', 'Links'];
+const GROUPS = ['Projects', 'Navigate', 'Actions', 'Links'];
 
 const COMMANDS = [
+  ...projects.map((project) => ({
+    id: `project-${project.slug}`,
+    group: 'Projects',
+    label: project.shortName,
+    hint: project.tag,
+    keywords: `${project.stack.join(' ')} case study`,
+    icon: Hash,
+    run: () => scrollToSection(`work-${project.slug}`),
+  })),
   { id: 'home', group: 'Navigate', label: 'Home', keywords: 'top start', icon: Hash, run: () => scrollToSection('home') },
   ...navLinks.map((link) => ({
     id: `nav-${link.id}`,

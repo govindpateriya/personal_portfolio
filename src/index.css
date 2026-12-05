@@ -22,18 +22,19 @@
 }
 
 .dark {
-  --background: #15120f;
+  /* Matches the "Portfolio Tokens" collection in the Figma file */
+  --background: #0c0a09;
   --foreground: #f4efe7;
-  --muted: #b3aaa0;
-  --subtle: #948b82;
-  --line: #2b2621;
-  --line-strong: #40382f;
-  --card: #1b1713;
-  --elevated: #221d18;
+  --muted: #a8a097;
+  --subtle: #8a8179;   /* a touch lighter than Figma's #7a716a for AA contrast */
+  --line: #2a2420;
+  --line-strong: #3d352e;
+  --card: #151210;
+  --elevated: #1c1815;
   --accent: #e0703f;
   --accent-ink: #ec8a5c;
   --leaf: #9cbf6b;
-  --dot: rgba(244, 239, 231, 0.07);
+  --dot: rgba(244, 239, 231, 0.06);
 }
 
 @theme {

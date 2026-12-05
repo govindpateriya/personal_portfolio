@@ -1,81 +1,82 @@
-import { Copy, Mail, MapPin, Phone } from 'lucide-react';
-import { profile } from '../data/portfolio';
+import { ArrowUpRight, Copy, Mail } from 'lucide-react';
+import { profile, socials } from '../data/portfolio';
 import { copyEmail } from '../lib/actions';
 import { ContactForm } from './ContactForm';
-import { SocialLinks } from './SocialLinks';
-import { Container, Reveal } from './ui';
+import { GithubIcon, LinkedinIcon } from './icons';
+import { Accent, Container, Eyebrow, Reveal } from './ui';
 
-const DetailRow = ({ icon: Icon, children }) => (
-  <li className="flex items-center gap-3 text-sm">
-    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-background text-muted">
-      <Icon size={15} aria-hidden="true" />
-    </span>
-    <span className="flex min-w-0 items-center gap-2">{children}</span>
+const ICONS = { github: GithubIcon, linkedin: LinkedinIcon };
+const shortUrl = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+const Row = ({ icon, children }) => (
+  <li className="flex min-w-0 items-center gap-3 text-[15px] max-[380px]:gap-2.5 max-[380px]:text-sm">
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line-strong text-muted">{icon}</span>
+    {children}
   </li>
 );
 
 export const Contact = () => (
-  <section id="contact" aria-labelledby="contact-title" className="pb-12 pt-14 sm:pb-16 sm:pt-20">
+  <section id="contact" aria-labelledby="contact-title" className="pb-16 pt-16 sm:pb-24 sm:pt-20">
     <Container>
       <Reveal>
-        <div className="relative isolate overflow-hidden rounded-3xl border border-line bg-card">
-          <div aria-hidden="true" className="bg-dots mask-fade-b absolute inset-0 -z-10" />
+        <div className="relative isolate overflow-hidden rounded-[32px] border border-line-strong bg-card">
           <div
             aria-hidden="true"
-            className="absolute -top-24 left-0 -z-10 h-72 w-[min(520px,90%)] rounded-full bg-accent/15 blur-[100px] dark:bg-accent/10"
+            className="absolute inset-0 -z-10 bg-[linear-gradient(140deg,color-mix(in_oklab,var(--accent)_22%,transparent),transparent_55%)]"
           />
 
-          <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14 lg:p-14">
-            {/* Intro + direct details */}
-            <div className="flex flex-col">
-              <div className="flex flex-wrap items-center gap-3">
-                <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent-ink">05 — Contact</p>
-                {profile.availableForWork && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-leaf/30 bg-leaf/10 px-2.5 py-1 text-xs font-medium text-leaf">
-                    <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
-                    Open to work
-                  </span>
-                )}
-              </div>
-              <h2 id="contact-title" className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-                Have a project in mind?{' '}
-                <span className="font-serif font-normal italic text-accent-ink">Let&apos;s build it together.</span>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-10 p-5 sm:p-10 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-14 lg:p-14">
+            <div className="flex min-w-0 flex-col gap-6 px-1 pt-2 sm:px-0 sm:pt-0">
+              <Eyebrow index="07">Contact</Eyebrow>
+              <h2
+                id="contact-title"
+                className="text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl"
+              >
+                Have a product to build?{' '}
+                <span className="block">
+                  <Accent text="Let’s make it fast." accent="Let’s make it fast." />
+                </span>
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-pretty text-muted">
-                I&apos;m currently open to new opportunities. Send a message with the form, or reach me directly — my
-                inbox is always open.
+              <p className="max-w-md text-[17px] leading-relaxed text-pretty text-muted">
+                Open to full-time MERN / React roles and freelance projects. I usually reply within 24 hours.
               </p>
 
-              <ul className="mt-8 flex flex-col gap-3">
-                <DetailRow icon={Mail}>
+              <ul className="mt-2 flex min-w-0 flex-col gap-3">
+                <Row icon={<Mail size={15} aria-hidden="true" />}>
                   <a href={`mailto:${profile.email}`} className="truncate transition-colors hover:text-accent-ink">
                     {profile.email}
                   </a>
                   <button
                     type="button"
                     onClick={copyEmail}
-                    className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-subtle transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full p-1.5 font-mono sm:px-2 sm:py-1 text-xs text-subtle transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
                     aria-label="Copy email address"
-                    title="Copy email"
                   >
-                    <Copy size={13} aria-hidden="true" />
+                    <Copy size={12} aria-hidden="true" />
+                    <span className="hidden sm:inline">copy</span>
                   </button>
-                </DetailRow>
-                <DetailRow icon={Phone}>
-                  <a href={profile.phoneHref} className="transition-colors hover:text-accent-ink">
-                    {profile.phone}
-                  </a>
-                </DetailRow>
-                <DetailRow icon={MapPin}>
-                  <span>{profile.location}</span>
-                </DetailRow>
+                </Row>
+                {socials.map((social) => {
+                  const Icon = ICONS[social.icon];
+                  return (
+                    <Row key={social.name} icon={<Icon className="h-4 w-4" />}>
+                      <a
+                        href={social.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex min-w-0 items-center gap-1.5 transition-colors hover:text-accent-ink"
+                      >
+                        <span className="truncate">{shortUrl(social.url)}</span>
+                        <ArrowUpRight size={14} aria-hidden="true" className="shrink-0 text-subtle" />
+                        <span className="sr-only">({social.name}, opens in a new tab)</span>
+                      </a>
+                    </Row>
+                  );
+                })}
               </ul>
-
-              <SocialLinks className="mt-8 lg:mt-auto lg:pt-10" />
             </div>
 
-            {/* Form */}
-            <div className="relative rounded-2xl border border-line bg-background/80 p-5 shadow-sm backdrop-blur-sm sm:p-7">
+            <div className="min-w-0 rounded-3xl border border-line bg-background/70 p-4 backdrop-blur-sm sm:p-7">
               <ContactForm />
             </div>
           </div>

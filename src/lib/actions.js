@@ -29,7 +29,10 @@ export const openExternal = (url) => {
 
 export const scrollToSection = (id) => {
   const element = document.getElementById(id);
-  if (!element) return;
+  if (!element) {
+    window.location.href = `/#${id}`;
+    return;
+  }
   element.scrollIntoView({ behavior: 'smooth', block: 'start' });
   history.replaceState(null, '', `#${id}`);
 };

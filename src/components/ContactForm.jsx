@@ -4,7 +4,7 @@ import { CircleAlert, CircleCheck, LoaderCircle, RotateCcw, Send } from 'lucide-
 import { profile } from '../data/portfolio';
 import { LIMITS, TOPICS, buildMailto, sendContactMessage, validateContact } from '../lib/contact';
 import { modKey } from '../lib/actions';
-import { btnPrimary, btnSecondary, kbd } from '../lib/styles';
+import { btnAccent, btnSecondary, kbd } from '../lib/styles';
 
 const DRAFT_KEY = 'contact-draft';
 const EMPTY = { name: '', email: '', topic: TOPICS[0], message: '' };
@@ -284,7 +284,7 @@ export const ContactForm = () => {
                 {' '}· <kbd className={kbd}>{modKey}</kbd> <kbd className={kbd}>Enter</kbd> to send
               </span>
             </p>
-            <button type="submit" disabled={sending} className={`${btnPrimary} sm:min-w-40`}>
+            <button type="submit" disabled={sending} className={`${btnAccent} sm:min-w-44`}>
               {sending ? (
                 <>
                   <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />

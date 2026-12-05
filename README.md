@@ -6,16 +6,16 @@ Personal portfolio of **Govind Pateriya**, MERN Stack Developer (React.js · Nex
 
 ## Features
 
-- **Clean, minimal design** with light and dark themes. Dark by default. A visitor's choice is remembered, and switching plays a circular reveal animation.
-- **⌘K / Ctrl+K command menu** to jump to any section, copy the email address, switch theme, or open the resume and social profiles.
-- **Interactive terminal** in the About section. Try `help`, `projects`, `cd contact` or `sudo hire-me`. It supports command history (↑/↓) and Tab completion, and has tap-friendly quick commands on mobile.
-- **Cursor-spotlight cards**, a bento-style About grid, animated stats and a live local-time clock.
-- **Skeleton loading**: the page layout appears instantly from HTML before the app loads, and photos show a shimmer until they're ready.
-- **Comfortable scrolling**: the navbar hides as you scroll down and returns when you scroll up, and a back-to-top button appears on long scrolls.
-- **Fully responsive**, from small phones to wide desktops, including safe-area insets on notched phones.
-- **Accessible**: semantic landmarks, a skip link, keyboard-operable menus and dialogs, visible focus styles, and support for the *Reduce motion* setting.
-- **Single content file**: all text, experience, projects and links live in [`src/data/portfolio.js`](src/data/portfolio.js).
-- **SEO-ready**: meta description, Open Graph / Twitter tags and `Person` structured data in [`index.html`](index.html).
+- **Design from Figma:** the warm, dark "Portfolio v2" design. The colour tokens in `src/index.css` match the Figma variables. Light theme is also available; dark is the default, and a visitor's choice is remembered.
+- **Case studies, not just project cards:** each project has a browser-style preview drawn in code, and a Problem → Approach → Result breakdown.
+- **Sections:** hero with a live "system status" card, impact metrics, selected work, about, experience, "What I bring", a bento stack grid, process, and contact.
+- **⌘K / Ctrl+K command menu** to jump to any project or section, copy the email address, switch theme, or open the résumé and profiles.
+- **Contact form that sends directly** to your inbox (see below), with topic chips, a saved draft, and ⌘/Ctrl + Enter to send.
+- **404 page** for unknown URLs (`vercel.json` routes them to the app).
+- **Social preview image** (`public/og-image.png`, exported from Figma) for LinkedIn, WhatsApp and X.
+- **Skeleton loading**, an auto-hiding floating navbar, and a back-to-top button.
+- **Fully responsive and accessible:** semantic landmarks, a skip link, keyboard-operable menus and dialogs, visible focus styles, and support for *Reduce motion*.
+- **Single content file:** all text, experience, projects and links live in [`src/data/portfolio.js`](src/data/portfolio.js).
 
 ## Project structure
 
@@ -23,25 +23,28 @@ Personal portfolio of **Govind Pateriya**, MERN Stack Developer (React.js · Nex
 src/
 ├── data/portfolio.js       # ← edit your content here
 ├── components/
-│   ├── Navbar.jsx          # sticky nav, active-section pill, mobile menu
-│   ├── Hero.jsx            # headline, portrait, live clock, stats
-│   ├── About.jsx           # bento grid (terminal, role, impact, education…)
-│   ├── Terminal.jsx        # interactive terminal
-│   ├── Experience.jsx      # timeline
-│   ├── Projects.jsx
-│   ├── Skills.jsx
+│   ├── Navbar.jsx          # floating pill nav, active-section pill, mobile menu
+│   ├── Hero.jsx            # headline, portrait + status card, live clock
+│   ├── Impact.jsx          # 4 metric strip
+│   ├── Work.jsx            # case studies
+│   ├── BrowserMock.jsx     # code-drawn product previews
+│   ├── About.jsx
+│   ├── Experience.jsx      # job cards + education
+│   ├── Principles.jsx      # "What I bring"
+│   ├── Stack.jsx           # bento grid
+│   ├── Process.jsx
 │   ├── Contact.jsx
+│   ├── ContactForm.jsx
 │   ├── Footer.jsx
+│   ├── NotFound.jsx        # 404 page
 │   ├── CommandPalette.jsx  # ⌘K menu
 │   ├── ThemeToggle.jsx
 │   ├── Toaster.jsx         # "Email copied" notifications
-│   ├── BackToTop.jsx       # floating back-to-top button
-│   ├── ContactForm.jsx     # validated contact form
-│   ├── SocialLinks.jsx
+│   ├── BackToTop.jsx
 │   ├── icons.jsx           # brand SVG icons
-│   └── ui.jsx              # Container, Section, Reveal, SpotlightCard, Chip, SkeletonImage
+│   └── ui.jsx              # Container, Section, Eyebrow, Reveal, Logo, SkeletonImage…
 ├── hooks/                  # useActiveSection, useLocalTime
-├── lib/                    # theme, shared actions, button styles
+├── lib/                    # theme, contact, shared actions, button styles
 ├── index.css               # design tokens (light/dark) + utilities
 ├── App.jsx
 └── main.jsx

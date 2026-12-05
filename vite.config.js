@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 /**
  * Search-engine files. Set SITE_URL (e.g. in .env.local or your host's env settings)
  * to your live domain and every build adds:
- *   - <link rel="canonical"> + og:url + the "url" field in the JSON-LD
+ *   - <link rel="canonical">, og:url, og:image (public/og-image.png) + the JSON-LD "url"
  *   - /sitemap.xml
  *   - /robots.txt pointing at the sitemap
  * Without SITE_URL only a plain robots.txt is emitted.
@@ -20,7 +20,14 @@ const seoFiles = (rawUrl = '') => {
       return html
         .replace(
           '<!-- SEO:SITE_URL -->',
-          `<link rel="canonical" href="${siteUrl}/" />\n  <meta property="og:url" content="${siteUrl}/" />`,
+          [
+            `<link rel="canonical" href="${siteUrl}/" />`,
+            `<meta property="og:url" content="${siteUrl}/" />`,
+            `<meta property="og:image" content="${siteUrl}/og-image.png" />`,
+            '<meta property="og:image:width" content="1200" />',
+            '<meta property="og:image:height" content="630" />',
+            `<meta name="twitter:image" content="${siteUrl}/og-image.png" />`,
+          ].join('\n  '),
         )
         .replace('"@type": "Person",', `"@type": "Person",\n      "url": "${siteUrl}/",`)
     },

@@ -30,63 +30,20 @@ export const socials = [
 ];
 
 export const navLinks = [
+  { name: "Work", id: "work" },
   { name: "About", id: "about" },
   { name: "Experience", id: "experience" },
-  { name: "Projects", id: "projects" },
-  { name: "Skills", id: "skills" },
+  { name: "Stack", id: "stack" },
+  { name: "Process", id: "process" },
   { name: "Contact", id: "contact" },
 ];
 
-export const stats = [
-  { value: 3, suffix: "+", label: "Years Experience" },
-  { value: 10, suffix: "K+", label: "Active Users" },
-  { value: 30, suffix: "%", label: "Faster Load Times" },
-];
-
-// Extra resume metrics shown in the About "Impact" card.
+// Impact strip under the hero.
 export const impact = [
-  { value: "30%", label: "faster page loads" },
-  { value: "25%", label: "faster feature delivery" },
-  { value: "40%", label: "faster critical bug fixes" },
-  { value: "35%", label: "fewer state-related bugs" },
-];
-
-export const skillCategories = [
-  {
-    title: "Languages",
-    skills: ["JavaScript (ES6+)", "TypeScript", "HTML5", "CSS3"],
-  },
-  {
-    title: "Frontend",
-    skills: ["React.js", "Next.js", "Redux", "TanStack Query (React Query)"],
-  },
-  { title: "UI/Styling", skills: ["Tailwind CSS", "Bootstrap", "Material UI"] },
-  {
-    title: "Backend & APIs",
-    skills: [
-      "Node.js",
-      "Express.js",
-      "REST API",
-      "WebSockets",
-      "Socket.io",
-      "JWT",
-    ],
-  },
-  {
-    title: "Database & DevOps",
-    skills: ["MongoDB", "Docker", "GitHub Actions", "CI/CD", "Vercel"],
-  },
-  {
-    title: "Tools & AI",
-    skills: [
-      "Git",
-      "Webpack",
-      "Cypress",
-      "Cursor IDE",
-      "Antigravity",
-      "Claude AI",
-    ],
-  },
+  { value: "30%", label: "faster page loads", context: "Core Web Vitals: Poor → Good" },
+  { value: "25%", label: "faster feature delivery", context: "20+ shared components, 3 teams" },
+  { value: "40%", label: "faster critical bug fixes", context: "10K+ active users in production" },
+  { value: "35%", label: "fewer state bugs", context: "Redux across a 10K-line codebase" },
 ];
 
 export const experiences = [
@@ -122,6 +79,16 @@ export const projects = [
   {
     name: "MS Club — Video Streaming Application",
     shortName: "MS Club",
+    slug: "ms-club",
+    tag: "Video streaming platform",
+    mock: "stream",
+    summary:
+      "A full-stack streaming platform with secure auth, payments and real-time data flow. I owned the React front end and its Node.js API integration.",
+    caseStudy: [
+      ["Problem", "Heavy video pages were slow to become interactive."],
+      ["Approach", "Lazy loading, code splitting, and Socket.io for live updates."],
+      ["Result", "Faster LCP and time-to-interactive for every viewer."],
+    ],
     stack: ["React.js", "Node.js", "Socket.io", "REST API"],
     desc: "Developed a full-stack video streaming platform using React.js and Node.js, integrating secure REST APIs for authentication, payments, and real-time data flow via Socket.io. Optimized frontend performance through lazy loading and code splitting, improving LCP and reducing time-to-interactive for end users.",
     highlights: [
@@ -134,6 +101,16 @@ export const projects = [
   {
     name: "AIE Platform",
     shortName: "AIE Platform",
+    slug: "aie-platform",
+    tag: "Role-based user management",
+    mock: "dashboard",
+    summary:
+      "Large-scale user management with server-rendered pages and a shared Material UI component library built on design tokens.",
+    caseStudy: [
+      ["Problem", "Public pages ranked poorly and loaded slowly."],
+      ["Approach", "Next.js SSR plus a token-based MUI component library."],
+      ["Result", "Better SEO, faster TTI, and consistent UI across the platform."],
+    ],
     stack: ["Next.js", "Material UI", "REST API"],
     desc: "Engineered role-based frontend interfaces for large-scale user management leveraging Next.js SSR, boosting SEO rankings and cutting time-to-interactive across desktop and mobile. Built a Material UI component library with consistent design tokens, accelerating UI development and ensuring visual consistency platform-wide.",
     highlights: [
@@ -146,6 +123,16 @@ export const projects = [
   {
     name: "Law Firm Management Platform",
     shortName: "Law Firm Platform",
+    slug: "law-firm-platform",
+    tag: "Case & client management",
+    mock: "table",
+    summary:
+      "Case and client management for a law firm, with live data sync, filtering, sorting and search across its records.",
+    caseStudy: [
+      ["Problem", "Admins, lawyers and staff needed different access."],
+      ["Approach", "RBAC for 3 roles, real-time sync, and a responsive Tailwind UI."],
+      ["Result", "One secure app that works on every device."],
+    ],
     stack: ["React.js", "Tailwind CSS", "REST API"],
     desc: "Built scalable React.js components integrated with REST APIs, enabling real-time data sync, dynamic filtering, sorting, and search for case and client management. Enforced RBAC restricting module access for Admin, Lawyer, and Staff roles, and crafted fully responsive Tailwind CSS layouts across all devices.",
     highlights: [
@@ -178,4 +165,59 @@ export const education = [
     location: "Online",
     period: "Certification",
   },
+];
+
+export const aboutFacts = [
+  ["Based in", "Jaipur, India · IST (UTC+5:30)"],
+  ["Experience", "3+ years, 2 companies"],
+  ["Focus", "React, Next.js, Node.js, MongoDB"],
+  ["Education", "B.Sc. Computer Science, 2021"],
+  ["Open to", "Full-time roles · Freelance"],
+];
+
+// "What I bring" — first-person commitments, each backed by a resume fact.
+export const principles = [
+  {
+    title: "Performance is part of the job",
+    body: "I measure before I optimise. Core Web Vitals and bundle size are part of my definition of done — not an afterthought.",
+    proof: "−30% load time at Dev Technosys",
+  },
+  {
+    title: "Components other people want to use",
+    body: "I build reusable pieces with clear props, sensible defaults and short docs, so the next developer moves faster, not slower.",
+    proof: "20+ components used by 3 teams",
+  },
+  {
+    title: "Clear updates, no surprises",
+    body: "You’ll know what I’m working on, what’s blocked and when it ships. If a deadline is at risk, you hear it from me early.",
+    proof: "Agile teams shipping to 10K+ users",
+  },
+];
+
+export const processSteps = [
+  ["Understand", "Clarify the goal, the users and what success looks like before writing code."],
+  ["Architect", "Plan data flow, API contracts and a component structure that scales."],
+  ["Build", "Ship in small, reviewed increments with tests and clean commits."],
+  ["Optimise", "Measure Core Web Vitals, fix bottlenecks, and keep it fast after launch."],
+];
+
+// Bento grid in the Stack section. `feature` tiles show a large headline.
+export const stack = [
+  {
+    title: "Frontend",
+    tag: "core",
+    skills: ["React.js", "Next.js", "TypeScript", "Redux", "TanStack Query", "JavaScript ES6+"],
+    feature: "React · Next.js",
+    note: "Where I spend most of my time — SSR, performance tuning and component systems that teams actually reuse.",
+  },
+  {
+    title: "Backend & APIs",
+    tag: "server",
+    skills: ["Node.js", "Express.js", "REST API", "WebSockets", "Socket.io", "JWT"],
+    feature: "Node · Express",
+    note: "REST APIs, auth and real-time sockets — the plumbing behind every screen I ship.",
+  },
+  { title: "Database & DevOps", tag: "infra", skills: ["MongoDB", "Docker", "GitHub Actions", "CI/CD", "Vercel"] },
+  { title: "UI & Styling", tag: "design", skills: ["Tailwind CSS", "Material UI", "Bootstrap", "HTML5", "CSS3"] },
+  { title: "Tools & AI", tag: "workflow", skills: ["Git", "Webpack", "Cypress", "Cursor", "Claude AI"] },
 ];

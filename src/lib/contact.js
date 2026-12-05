@@ -28,14 +28,16 @@ export const validateContact = ({ name, email, message }) => {
 };
 
 const buildRequest = ({ name, email, topic, message }) => {
-  const subject = `${topic || 'New message'} — from ${name.trim()} via portfolio`;
+  // Plain subject and a neutral sender name: using the owner's own name as the
+  // sender (from a third-party domain) looks like spoofing to Gmail's filters.
+  const subject = `Portfolio message from ${name.trim()}: ${topic || 'New message'}`;
   if (WEB3FORMS_KEY) {
     return {
       url: 'https://api.web3forms.com/submit',
       body: {
         access_key: WEB3FORMS_KEY,
         subject,
-        from_name: `${profile.name} — Portfolio`,
+        from_name: 'Portfolio Contact Form',
         name: name.trim(),
         email: email.trim(),
         topic,

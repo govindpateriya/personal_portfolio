@@ -17,7 +17,7 @@ export const useTheme = () => useSyncExternalStore(subscribe, getTheme, () => 'd
 const applyTheme = (theme) => {
   root().classList.toggle('dark', theme === 'dark');
   root().style.colorScheme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#15120f' : '#f6f2ea');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0c0a09' : '#f6f2ea');
   try {
     localStorage.setItem(STORAGE_KEY, theme);
   } catch {
