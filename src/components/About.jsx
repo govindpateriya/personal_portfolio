@@ -1,103 +1,104 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { Award, Briefcase, GraduationCap, MapPin, TrendingUp } from 'lucide-react';
+import { education, experiences, impact, profile } from '../data/portfolio';
+import { useLocalTime } from '../hooks/useLocalTime';
+import { Terminal } from './Terminal';
+import { Chip, Reveal, Section, SpotlightCard } from './ui';
 
-const Counter = ({ end, label }) => {
-  const [count, setCount] = useState(0);
-  const elementRef = useRef(null);
-  const [hasStarted, setHasStarted] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasStarted) {
-          setHasStarted(true);
-        }
-      },
-      { threshold: 0.5 }
-    );
-
-    if (elementRef.current) {
-      observer.observe(elementRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [hasStarted]);
-
-  useEffect(() => {
-    if (hasStarted) {
-      let start = 0;
-      const duration = 2000;
-      const endValue = parseInt(end);
-      const increment = endValue / (duration / 16);
-
-      const timer = setInterval(() => {
-        start += increment;
-        if (start >= endValue) {
-          setCount(endValue);
-          clearInterval(timer);
-        } else {
-          setCount(Math.floor(start));
-        }
-      }, 16);
-
-      return () => clearInterval(timer);
-    }
-  }, [hasStarted, end]);
-
-  return (
-    <div ref={elementRef} className="glass-card p-10 border border-white/5 rounded-none flex flex-col items-center justify-center text-center group transition-all duration-500 hover:border-accent/40 shadow-xl relative overflow-hidden">
-      <div className="absolute inset-0 bg-accent/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-      <span className="text-6xl font-mono font-bold text-accent mb-4 neon-glow group-hover:scale-110 transition-transform duration-500 relative z-10">
-        {count}{end.includes('+') ? '+' : (end.includes('%') ? '%' : '')}
-      </span>
-      <span className="text-[10px] font-mono uppercase tracking-[0.4em] text-foreground/40 font-bold relative z-10">{label}</span>
-    </div>
-  );
-};
+const CardLabel = ({ icon: Icon, children }) => (
+  <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-subtle">
+    <Icon size={14} aria-hidden="true" />
+    {children}
+  </p>
+);
 
 export const About = () => {
-  const stats = [
-    { number: '2+', label: 'Years Experience' },
-    { number: '10K+', label: 'Active Users Served' },
-    { number: '30%', label: 'Faster Load Times' },
-  ];
+  const current = experiences.find((exp) => exp.isCurrent) ?? experiences[0];
+  const degree = education.find((item) => item.type === 'degree');
+  const certificate = education.find((item) => item.type === 'certificate');
+  const time = useLocalTime(profile.timeZone);
 
   return (
-    <section id="about" className="py-32 px-6 bg-surface relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-full h-full bg-[radial-gradient(circle_at_100%_0%,rgba(0,255,209,0.02),transparent_50%)] pointer-events-none"></div>
-      
-      <div className="container mx-auto max-w-6xl relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
-          <div className="speed-fade-in">
-            <h2 className="text-4xl md:text-5xl font-bold mb-10 relative text-foreground neon-glow">
-              <span className="text-accent text-[10px] font-mono absolute -top-12 left-0 uppercase tracking-[0.6em] font-bold">Latency_Optimization.sys</span>
-              Performance Driven
-            </h2>
-            <div className="space-y-6 text-lg text-foreground/70 leading-relaxed font-light tracking-wide">
-              <p>
-                My development philosophy centers on radical efficiency. 
-                In a world where milliseconds determine conversion, I architect 
-                <span className="text-accent font-bold"> MERN Stack </span> applications that prioritize 
-                <span className="text-accent font-bold"> Core Web Vitals </span> and sub-second 
-                response times.
-              </p>
-              <p>
-                As a <span className="text-accent font-bold"> MERN Master </span>, I specialize in 
-                <span className="text-accent font-bold"> MongoDB </span> optimization, scalable 
-                <span className="text-accent font-bold"> React </span> architecture, and 
-                <span className="text-accent font-bold"> Performance Optimization </span>. 
-                I don't just build features; I engineer high-speed digital assets with 
-                uncompromising <span className="text-accent font-bold"> Scalability </span>.
-              </p>
-            </div>
-          </div>
+    <Section
+      id="about"
+      index="01"
+      eyebrow="About"
+      title="Full-stack developer focused on performance and scale."
+      description="I cut page load times by 30% with rendering optimizations and built reusable component libraries that sped up team delivery by 25%. I work across the stack — React and Next.js on the front, Node.js, Express and MongoDB behind it."
+    >
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Interactive terminal */}
+        <Reveal className="sm:col-span-2 lg:row-span-2">
+          <Terminal />
+        </Reveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-12">
-            {stats.map((stat, index) => (
-              <Counter key={index} end={stat.number} label={stat.label} />
-            ))}
-          </div>
-        </div>
+        {/* Current role */}
+        <Reveal delay={0.05}>
+          <SpotlightCard className="flex h-full flex-col p-6">
+            <CardLabel icon={Briefcase}>Currently</CardLabel>
+            <p className="mt-4 text-lg font-semibold tracking-tight">{current.role}</p>
+            <p className="text-muted">@ {current.company}</p>
+            <div className="mt-auto flex flex-wrap gap-2 pt-5">
+              <Chip>Since {current.duration.split('–')[0].trim()}</Chip>
+              {current.badge && <Chip>{current.badge}</Chip>}
+            </div>
+          </SpotlightCard>
+        </Reveal>
+
+        {/* Impact metrics */}
+        <Reveal delay={0.1}>
+          <SpotlightCard className="h-full p-6">
+            <CardLabel icon={TrendingUp}>Impact</CardLabel>
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4">
+              {impact.map((item) => (
+                <div key={item.label}>
+                  <dt className="sr-only">{item.label}</dt>
+                  <dd className="text-2xl font-semibold tracking-tight text-accent-ink">{item.value}</dd>
+                  <dd className="text-xs leading-snug text-muted">{item.label}</dd>
+                </div>
+              ))}
+            </dl>
+          </SpotlightCard>
+        </Reveal>
+
+        {/* Education */}
+        <Reveal>
+          <SpotlightCard className="h-full p-6">
+            <CardLabel icon={GraduationCap}>Education</CardLabel>
+            <p className="mt-4 font-semibold leading-snug">{degree.title}</p>
+            <p className="mt-1 text-sm text-muted">{degree.org}</p>
+            <p className="mt-3 font-mono text-xs text-subtle">
+              {degree.period} · {degree.location}
+            </p>
+          </SpotlightCard>
+        </Reveal>
+
+        {/* Certification */}
+        <Reveal delay={0.05}>
+          <SpotlightCard className="h-full p-6">
+            <CardLabel icon={Award}>Certification</CardLabel>
+            <p className="mt-4 font-semibold leading-snug">{certificate.title}</p>
+            <p className="mt-1 text-sm text-muted">{certificate.org}</p>
+          </SpotlightCard>
+        </Reveal>
+
+        {/* Location */}
+        <Reveal delay={0.1} className="sm:col-span-2 lg:col-span-1">
+          <SpotlightCard className="relative h-full overflow-hidden p-6">
+            <div aria-hidden="true" className="bg-dots absolute inset-0 -z-10 opacity-70" />
+            <CardLabel icon={MapPin}>Based in</CardLabel>
+            <p className="mt-4 text-lg font-semibold tracking-tight">{profile.location}</p>
+            <p className="mt-1 text-sm text-muted">
+              Local time <span className="tabular-nums text-foreground">{time}</span> {profile.timeZoneLabel}
+            </p>
+            {profile.availableForWork && (
+              <p className="mt-4 inline-flex items-center gap-2 text-sm text-leaf">
+                <span className="h-2 w-2 rounded-full bg-leaf" aria-hidden="true" />
+                Open to new opportunities
+              </p>
+            )}
+          </SpotlightCard>
+        </Reveal>
       </div>
-    </section>
+    </Section>
   );
 };

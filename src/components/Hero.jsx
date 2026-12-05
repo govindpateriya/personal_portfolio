@@ -1,234 +1,186 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ArrowRight, Download } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { Magnetic } from './Magnetic';
-import { Starfield } from './Starfield';
-import avatarImg from '../assets/avatar.png';
+import { useEffect, useRef } from 'react';
+import { ArrowRight, Clock, FileText, MapPin } from 'lucide-react';
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import portrait from '../assets/govind.webp';
+import { profile, stats } from '../data/portfolio';
+import { useLocalTime } from '../hooks/useLocalTime';
+import { modKey } from '../lib/actions';
+import { btnPrimary, btnSecondary, kbd } from '../lib/styles';
+import { Container, SkeletonImage } from './ui';
 
-/* ── Counter sub-component ── */
-const Counter = ({ end, suffix, label }) => {
-  const [count, setCount] = useState(0);
+const EASE = [0.21, 0.47, 0.32, 0.98];
+
+const stagger = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
+};
+
+/* Animated stat counter — runs on a motion value, so no React re-render per frame */
+const Counter = ({ value, suffix, label }) => {
   const ref = useRef(null);
-  const [started, setStarted] = useState(false);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const reduceMotion = useReducedMotion();
+  const count = useMotionValue(0);
+  const text = useTransform(count, (v) => Math.round(v).toLocaleString('en-US'));
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !started) setStarted(true);
-      },
-      { threshold: 0.5 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [started]);
-
-  useEffect(() => {
-    if (!started) return;
-    const endVal = parseInt(end, 10);
-    const duration = 2000;
-    const step = endVal / (duration / 16);
-    let current = 0;
-
-    const timer = setInterval(() => {
-      current += step;
-      if (current >= endVal) {
-        setCount(endVal);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(current));
-      }
-    }, 16);
-
-    return () => clearInterval(timer);
-  }, [started, end]);
+    if (!inView) return;
+    if (reduceMotion) {
+      count.set(value);
+      return;
+    }
+    const controls = animate(count, value, { duration: 1.6, ease: [0.16, 1, 0.3, 1] });
+    return () => controls.stop();
+  }, [inView, reduceMotion, value, count]);
 
   return (
-    <div ref={ref} className="text-center">
-      <span className="text-3xl md:text-4xl font-heading font-extrabold gradient-text">
-        {count}{suffix}
-      </span>
-      <p className="text-xs text-text-muted mt-1 font-body">{label}</p>
+    <div ref={ref} className="px-3 py-5 sm:px-6 sm:py-6">
+      <p className="whitespace-nowrap text-2xl font-semibold tracking-tight tabular-nums sm:text-4xl">
+        <motion.span aria-hidden="true">{text}</motion.span>
+        <span aria-hidden="true">{suffix}</span>
+        <span className="sr-only">
+          {value}
+          {suffix}
+        </span>
+      </p>
+      <p className="mt-1 text-xs text-muted sm:text-sm">{label}</p>
     </div>
   );
 };
 
-/* ── Hero section ── */
-export const Hero = () => {
-  const [subText, setSubText] = useState('');
-  const fullText = "I'm a Frontend Engineer.";
+/* Portrait card with floating detail badges on large screens */
+const Portrait = () => (
+  <motion.figure
+    initial={{ opacity: 0, y: 20, rotate: 0 }}
+    animate={{ opacity: 1, y: 0, rotate: 2 }}
+    transition={{ duration: 0.8, ease: EASE }}
+    whileHover={{ rotate: 0 }}
+    className="relative order-first w-36 sm:w-44 lg:order-none lg:w-[340px]"
+  >
+    <div aria-hidden="true" className="absolute -inset-4 -z-10 rounded-[2.25rem] bg-accent/20 blur-2xl" />
+    <div className="overflow-hidden rounded-3xl border border-line bg-card p-1.5 shadow-2xl shadow-black/15">
+      <SkeletonImage
+        src={portrait}
+        alt={`Portrait of ${profile.name}`}
+        width="460"
+        height="460"
+        fetchPriority="high"
+        decoding="async"
+        className="aspect-square w-full rounded-[1.25rem] lg:aspect-[4/5]"
+        imgClassName="object-cover object-[50%_25%]"
+      />
+    </div>
 
-  useEffect(() => {
-    let index = 0;
-    let isDeleting = false;
-    let timer;
+    {/* Floating badges (desktop only) */}
+    {profile.availableForWork && (
+      <div className="absolute -left-10 bottom-12 hidden -rotate-2 items-center gap-2 rounded-full border border-line bg-elevated/95 px-3.5 py-2 text-sm shadow-lg backdrop-blur lg:flex">
+        <span className="relative flex h-2 w-2" aria-hidden="true">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-leaf opacity-60" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-leaf" />
+        </span>
+        Open to work
+      </div>
+    )}
+    <div className="absolute -right-8 top-10 hidden -rotate-3 rounded-2xl border border-line bg-elevated/95 px-4 py-3 shadow-lg backdrop-blur lg:block">
+      <p className="font-serif text-3xl italic leading-none text-accent-ink">3+</p>
+      <p className="mt-1 text-xs text-muted">years shipping</p>
+    </div>
+  </motion.figure>
+);
 
-    const tick = () => {
-      if (!isDeleting) {
-        setSubText(fullText.substring(0, index + 1));
-        index++;
-        if (index === fullText.length) {
-          isDeleting = true;
-          timer = setTimeout(tick, 3000);
-        } else {
-          timer = setTimeout(tick, 90);
-        }
-      } else {
-        setSubText(fullText.substring(0, index - 1));
-        index--;
-        if (index === 0) {
-          isDeleting = false;
-          timer = setTimeout(tick, 500);
-        } else {
-          timer = setTimeout(tick, 45);
-        }
-      }
-    };
-
-    timer = setTimeout(tick, 800);
-    return () => clearTimeout(timer);
-  }, []);
+export const Hero = ({ onOpenPalette }) => {
+  const time = useLocalTime(profile.timeZone);
 
   return (
-    <section
-      id="home"
-      className="relative min-h-screen flex items-center justify-center px-6 pt-24 pb-20 overflow-hidden"
-    >
-      {/* Starfield background */}
-      <Starfield />
+    <section id="home" aria-labelledby="hero-title" className="relative overflow-hidden pt-28 sm:pt-32 lg:pt-36">
+      {/* Background: dotted grid + warm glow */}
+      <div aria-hidden="true" className="bg-dots mask-fade-b absolute inset-0 -z-10" />
+      <div
+        aria-hidden="true"
+        className="absolute right-0 top-[-140px] -z-10 h-[420px] w-[min(640px,100%)] rounded-full bg-accent/15 blur-[120px] dark:bg-accent/10"
+      />
 
-      {/* Radial glows */}
-      <div className="absolute top-1/3 left-1/4 w-[600px] h-[600px] radial-glow-purple opacity-40 pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] radial-glow-pink opacity-20 pointer-events-none"></div>
-
-      <div className="relative z-10 max-w-6xl w-full mx-auto">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-14 lg:gap-20">
-
-          {/* ─── Left Column: Text ─── */}
-          <div className="flex-1 text-center lg:text-left flex flex-col items-center lg:items-start order-2 lg:order-1">
-
-            {/* Badge pill */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.6 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent-purple/10 border border-accent-purple/25 mb-6"
-              id="hero-badge"
-            >
-              <span className="text-xs font-body font-medium text-text-purple tracking-wide">
-                👋 Available for work
+      <Container>
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+          <motion.div initial="hidden" animate="show" variants={stagger} className="min-w-0">
+            {/* Status row */}
+            <motion.div variants={item} className="flex flex-wrap items-center gap-x-4 gap-y-3 text-sm text-muted">
+              {profile.availableForWork && (
+                <span className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1 text-foreground lg:hidden">
+                  <span className="h-2 w-2 rounded-full bg-leaf" aria-hidden="true" />
+                  Available for work
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin size={14} aria-hidden="true" />
+                {profile.location}
+              </span>
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                <Clock size={14} aria-hidden="true" />
+                {time} {profile.timeZoneLabel}
               </span>
             </motion.div>
 
-            {/* Main heading */}
+            {/* Headline */}
             <motion.h1
-              initial={{ opacity: 0, y: 25 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.8 }}
-              className="text-4xl sm:text-5xl md:text-[64px] font-extrabold leading-[1.08] tracking-tight mb-5 font-heading"
-              id="hero-heading"
+              id="hero-title"
+              variants={item}
+              className="mt-7 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-6xl lg:text-[3.6rem]"
             >
-              <span className="gradient-text">Building fast, scalable</span><br />
-              <span className="gradient-text">web experiences.</span>
+              <span className="sr-only">
+                {profile.name}, {profile.role}.{' '}
+              </span>
+              {profile.headline[0]}{' '}
+              <span className="font-serif font-normal italic tracking-[-0.02em] text-accent-ink">
+                {profile.headline[1]}
+              </span>
             </motion.h1>
 
-            {/* Typewriter subheading */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5, duration: 0.5 }}
-              className="h-10 mb-5 flex items-center justify-center lg:justify-start"
-            >
-              <h2 className="text-xl md:text-2xl font-body text-text-purple typewriter-cursor font-medium">
-                {subText}
-              </h2>
-            </motion.div>
-
-            {/* Description */}
-            <motion.p
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, duration: 0.6 }}
-              className="text-base md:text-lg text-text-purple/80 leading-relaxed font-body max-w-xl mb-10"
-            >
-              Frontend Engineer with 3 years of experience building
-              scalable, production-grade web applications serving
-              10,000+ active users. Deep expertise in React.js, Vue.js,
-              Next.js, and Micro-Frontend architecture.
+            <motion.p variants={item} className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-muted sm:text-lg">
+              Hi, I&apos;m <span className="font-medium text-foreground">{profile.name}</span>, a {profile.summary}
             </motion.p>
 
-            {/* CTAs */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.75, duration: 0.8 }}
-              className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto"
-            >
-              <Magnetic range={50} strength={0.3}>
-                <a
-                  href="#projects"
-                  className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-accent-purple to-accent-violet text-text-white font-body font-bold text-sm hover:shadow-[0_0_30px_rgba(124,58,237,0.4)] transition-all duration-300 flex items-center justify-center gap-2"
-                  id="cta-projects"
-                >
-                  View Projects
-                  <ArrowRight size={16} />
-                </a>
-              </Magnetic>
-              <Magnetic range={50} strength={0.3}>
-                <a
-                  href="https://drive.google.com/file/d/1Qv4uBkbrdF2AI7bOSJWLa2MXtDlTuswT/view?usp=drive_link"
-                  className="px-7 py-3.5 rounded-xl bg-transparent border border-card-border text-text-purple font-body font-bold text-sm hover:border-accent-pink/50 hover:text-accent-pink transition-all duration-300 flex items-center justify-center gap-2 backdrop-blur-sm"
-                  id="cta-resume"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Download Resume
-                  <Download size={16} />
-                </a>
-              </Magnetic>
+            {/* Calls to action */}
+            <motion.div variants={item} className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <a href="#projects" className={`${btnPrimary} group`}>
+                View my work
+                <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </a>
+              <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className={btnSecondary}>
+                <FileText size={16} aria-hidden="true" />
+                Resume
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+              <button
+                type="button"
+                onClick={onOpenPalette}
+                className="hidden items-center gap-2 px-2 text-sm text-subtle transition-colors hover:text-foreground sm:inline-flex"
+              >
+                or press <kbd className={kbd}>{modKey} K</kbd>
+              </button>
             </motion.div>
-          </div>
-
-          {/* ─── Right Column: Avatar ─── */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="relative flex-shrink-0 order-1 lg:order-2"
-          >
-            {/* Radial glow bloom */}
-            <div className="absolute inset-0 rounded-full bg-accent-purple/15 blur-3xl scale-125 pointer-events-none"></div>
-
-            {/* Rotating dashed border ring */}
-            <div className="absolute -inset-5 rounded-full border-2 border-dashed border-accent-purple/30 animate-dash-rotate pointer-events-none"></div>
-
-            {/* Solid glowing ring */}
-            <div className="absolute -inset-2 rounded-full border border-accent-purple/20 pointer-events-none"></div>
-
-            {/* Avatar */}
-            {/* <div className="w-52 h-52 md:w-64 md:h-64 rounded-full overflow-hidden border-2 border-accent-purple/60 shadow-[0_0_40px_rgba(124,58,237,0.3)] bg-bg-deep relative z-10">
-              <img
-                src={avatarImg}
-                alt="Govind Pateriya"
-                className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700 ease-out hover:scale-105"
-                loading="eager"
-              />
-            </div> */}
           </motion.div>
+
+          <Portrait />
         </div>
 
-        {/* ─── Stats Row ─── */}
+        {/* Stats */}
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1, duration: 0.8 }}
-          className="mt-20 glass-card rounded-2xl p-8 md:p-10 grid grid-cols-3 gap-6 md:gap-12 max-w-2xl mx-auto lg:mx-0"
-          id="hero-stats"
+          transition={{ duration: 0.55, delay: 0.5, ease: EASE }}
+          className="mt-14 grid max-w-2xl grid-cols-3 divide-x divide-line rounded-2xl border border-line bg-card/70 backdrop-blur-sm sm:mt-16"
         >
-          <Counter end="3" suffix=" Years" label="Experience" />
-          <Counter end="10000" suffix="+" label="Active Users" />
-          <Counter end="30" suffix="%" label="Faster Load Times" />
+          {stats.map((stat) => (
+            <Counter key={stat.label} {...stat} />
+          ))}
         </motion.div>
-      </div>
+      </Container>
     </section>
   );
 };

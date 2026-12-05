@@ -1,85 +1,83 @@
-# ⚡ Performance Architect Portfolio
+# Govind Pateriya — Portfolio
 
-<div align="center">
-  <img src="https://img.shields.io/badge/Performance-Architect-00ffd1?style=for-the-badge&logo=fastapi&logoColor=black" />
-  <img src="https://img.shields.io/badge/Stack-MERN-1e293b?style=for-the-badge&logo=react&logoColor=38bdf8" />
-  <img src="https://img.shields.io/badge/Vitals-90%2B-green?style=for-the-badge&logo=googlechrome&logoColor=white" />
-</div>
+Personal portfolio of **Govind Pateriya**, MERN Stack Developer (React.js · Next.js · Node.js · Express.js · MongoDB) based in Jaipur, India.
 
----
+**Stack:** React 19 · Vite · Tailwind CSS v4 · Framer Motion · lucide-react
 
-## 🚀 Overview
-Welcome to the **Performance Architect** portfolio—a high-velocity digital ecosystem engineered for maximum efficiency. This isn't just a portfolio; it's a benchmark in modern web development, focusing on **Core Web Vitals**, **Radical Scalability**, and **Obsidian-grade Aesthetics**.
+## Features
 
-Developed by **Govind Pateriya**, this system demonstrates how the MERN stack can be optimized to deliver sub-second response times and pixel-perfect fluidity.
+- **Clean, minimal design** with light and dark themes. Dark by default. A visitor's choice is remembered, and switching plays a circular reveal animation.
+- **⌘K / Ctrl+K command menu** to jump to any section, copy the email address, switch theme, or open the resume and social profiles.
+- **Interactive terminal** in the About section. Try `help`, `projects`, `cd contact` or `sudo hire-me`. It supports command history (↑/↓) and Tab completion, and has tap-friendly quick commands on mobile.
+- **Cursor-spotlight cards**, a bento-style About grid, animated stats and a live local-time clock.
+- **Skeleton loading**: the page layout appears instantly from HTML before the app loads, and photos show a shimmer until they're ready.
+- **Comfortable scrolling**: the navbar hides as you scroll down and returns when you scroll up, and a back-to-top button appears on long scrolls.
+- **Fully responsive**, from small phones to wide desktops, including safe-area insets on notched phones.
+- **Accessible**: semantic landmarks, a skip link, keyboard-operable menus and dialogs, visible focus styles, and support for the *Reduce motion* setting.
+- **Single content file**: all text, experience, projects and links live in [`src/data/portfolio.js`](src/data/portfolio.js).
+- **SEO-ready**: meta description, Open Graph / Twitter tags and `Person` structured data in [`index.html`](index.html).
 
----
+## Project structure
 
-## 🛠 Tech Stack: `OptiNode_v7.0`
-
-| Layer | Technology | Role |
-| :--- | :--- | :--- |
-| **Frontend** | React.js / Next.js | High-performance UI rendering |
-| **Styling** | Tailwind CSS / Vanilla CSS | Precision utility-first architecture |
-| **Logic** | Framer Motion | Smooth, physics-based interactions |
-| **Backend** | Node.js / Express | Scalable microservices orchestration |
-| **Data** | MongoDB | High-availability document storage |
-
----
-
-## ✨ High-Tech Features
-
-### 🧲 Magnetic Interaction
-All primary action protocols (buttons) are equipped with physics-based **Magnetic Hover Effects** using Framer Motion. This provides a tactile, premium feel that guides user interaction.
-
-### 🪟 Glassmorphism UI
-A sophisticated **Obsidian & Neon Cyan** design system utilizing `backdrop-blur` and thin neon borders to create a depth-rich, multi-layered digital interface.
-
-### 📡 Scanning Laser Animation
-A continuous **Vertical Laser Scan** loops across the background grid, symbolizing a live, high-tech system that is constantly being audited for performance.
-
-### 📊 Live Impact Metrics
-Dynamic counters in the Hero section track real-world benchmarks:
-- **30% Faster Loads**
-- **10,000+ Active Users Managed**
-- **25% Faster Feature Delivery**
-
----
-
-## 🏗 Installation & Initialization
-
-To clone and run this performance module locally, execute the following commands:
-
-```bash
-# Clone the repository
-git clone https://github.com/govindpateriya/personal_portfolio.git
-
-# Navigate into the project
-cd personal_portfolio
-
-# Install dependencies
-npm install
-
-# Launch development environment
-npm run dev
+```
+src/
+├── data/portfolio.js       # ← edit your content here
+├── components/
+│   ├── Navbar.jsx          # sticky nav, active-section pill, mobile menu
+│   ├── Hero.jsx            # headline, portrait, live clock, stats
+│   ├── About.jsx           # bento grid (terminal, role, impact, education…)
+│   ├── Terminal.jsx        # interactive terminal
+│   ├── Experience.jsx      # timeline
+│   ├── Projects.jsx
+│   ├── Skills.jsx
+│   ├── Contact.jsx
+│   ├── Footer.jsx
+│   ├── CommandPalette.jsx  # ⌘K menu
+│   ├── ThemeToggle.jsx
+│   ├── Toaster.jsx         # "Email copied" notifications
+│   ├── BackToTop.jsx       # floating back-to-top button
+│   ├── ContactForm.jsx     # validated contact form
+│   ├── SocialLinks.jsx
+│   ├── icons.jsx           # brand SVG icons
+│   └── ui.jsx              # Container, Section, Reveal, SpotlightCard, Chip, SkeletonImage
+├── hooks/                  # useActiveSection, useLocalTime
+├── lib/                    # theme, shared actions, button styles
+├── index.css               # design tokens (light/dark) + utilities
+├── App.jsx
+└── main.jsx
 ```
 
----
+## Getting started
 
-## 🧪 Performance Benchmarks
-- **LCP (Largest Contentful Paint)**: < 1.2s
-- **FID (First Input Delay)**: < 10ms
-- **CLS (Cumulative Layout Shift)**: 0.00
-- **Accessibility Score**: 100/100
+```bash
+git clone https://github.com/govindpateriya/personal_portfolio.git
+cd personal_portfolio
+npm install
+npm run dev        # start the dev server
+npm run build      # production build → dist/
+npm run preview    # serve the production build locally
+npm run lint
+```
 
----
+## Contact form
 
-<div align="center">
-  <p><b>Built with ⚡ and Precision by Govind Pateriya</b></p>
-  <a href="https://linkedin.com/in/govind-r-pateriya-97842a218/">
-    <img src="https://img.shields.io/badge/LinkedIn-00ffd1?style=flat-square&logo=linkedin&logoColor=black" />
-  </a>
-  <a href="mailto:govpateriya07@gmail.com">
-    <img src="https://img.shields.io/badge/Email-1e293b?style=flat-square&logo=gmail&logoColor=white" />
-  </a>
-</div>
+The form in the Contact section works without a backend:
+
+- **Direct to inbox (recommended):** get a free access key at [web3forms.com](https://web3forms.com), copy `.env.example` to `.env.local` and set `VITE_WEB3FORMS_KEY`. On Vercel or Netlify, add the same variable in the project settings.
+- **Without a key:** submitting opens the visitor's email app with the message already filled in.
+
+It includes inline validation, a spam honeypot, a loading state, success and error states, and an email fallback if sending fails.
+
+## Search engines (SEO)
+
+Set `SITE_URL` to the live address (for example `https://govindpateriya.vercel.app`) in `.env.local` or in your host's environment settings. Each build then adds a canonical link, `og:url`, `sitemap.xml` and a `robots.txt` that points to the sitemap. Without it, only a plain `robots.txt` is generated.
+
+After deploying, verify the site in [Google Search Console](https://search.google.com/search-console) and submit `sitemap.xml`.
+
+## Updating content
+
+Edit [`src/data/portfolio.js`](src/data/portfolio.js). To update the resume, replace [`public/Govind_Pateriya_MERN_Stack_Resume.pdf`](public/Govind_Pateriya_MERN_Stack_Resume.pdf), keeping the same file name. Project `github` and `live` links are optional: if neither is set, the card shows "Private client project" instead of a broken link.
+
+## Contact
+
+[LinkedIn](https://www.linkedin.com/in/govind-r-pateriya-97842a218/) · [GitHub](https://github.com/govindpateriya) · govpateriya07@gmail.com

@@ -1,57 +1,67 @@
-import React from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { Navbar } from './components/Navbar';
-import { ScrollProgress } from './components/ScrollProgress';
-import { CustomCursor } from './components/CustomCursor';
 import { Hero } from './components/Hero';
-import { Skills } from './components/Skills';
+import { About } from './components/About';
 import { Experience } from './components/Experience';
-import { HeroDivider } from './components/HeroDivider';
 import { Projects } from './components/Projects';
+import { Skills } from './components/Skills';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
+import { CommandPalette } from './components/CommandPalette';
+import { Toaster } from './components/Toaster';
+import { BackToTop } from './components/BackToTop';
 
 function App() {
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+
+  // The browser tries to jump to #section before React has rendered it,
+  // so shared links like /#projects would land at the top. Scroll once mounted.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
+
+  // ⌘K / Ctrl+K opens the command menu from anywhere.
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
-    <div className="min-h-screen bg-bg-dark text-text-white relative overflow-hidden">
-      {/* Grain texture overlay */}
-      <div className="grain-overlay"></div>
+    // reducedMotion="user" makes every Framer Motion animation respect the OS setting.
+    <MotionConfig reducedMotion="user">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background"
+      >
+        Skip to content
+      </a>
 
-      {/* Custom cursor */}
-      <CustomCursor />
+      <Navbar onOpenPalette={openPalette} />
 
-      {/* Scroll progress bar */}
-      <ScrollProgress />
-
-      {/* Floating background orbs */}
-      <div className="orb orb-purple" style={{ top: '5%', left: '-10%' }}></div>
-      <div className="orb orb-pink" style={{ top: '45%', right: '-8%' }}></div>
-
-      {/* Navbar */}
-      <Navbar />
-
-      <main>
-        {/* 1. Hero Section */}
-        <Hero />
-
-        {/* 2. Technical Skills Section */}
-        <Skills />
-
-        {/* 3. Work Experience Section */}
+      <main id="main" tabIndex={-1} className="outline-none">
+        <Hero onOpenPalette={openPalette} />
+        <About />
         <Experience />
-
-        {/* 4. Orbital Logo Divider */}
-        <HeroDivider />
-
-        {/* 5. Projects Section */}
         <Projects />
-
-        {/* 6. Contact Section */}
+        <Skills />
         <Contact />
       </main>
 
-      {/* 7. Footer */}
-      <Footer />
-    </div>
+      <Footer onOpenPalette={openPalette} />
+      <CommandPalette open={paletteOpen} onClose={closePalette} />
+      <BackToTop />
+      <Toaster />
+    </MotionConfig>
   );
 }
 

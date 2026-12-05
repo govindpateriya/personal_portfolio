@@ -1,20 +1,125 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Govind Pateriya — MERN Stack Developer Portfolio</title>
   <meta name="description"
-    content="Portfolio of Govind Pateriya — Frontend Engineer with 3+ years of experience building scalable, production-grade web applications. Deep expertise in React.js, Vue.js, Next.js, and Micro-Frontend architecture." />
-  <meta name="keywords"
-    content="Govind Pateriya, Frontend Engineer, React, Vue.js, Next.js, Portfolio, Web Developer, Jaipur" />
+    content="Govind Pateriya's portfolio — MERN Stack Developer in Jaipur, India with 3+ years of experience building scalable, production-grade web applications with React.js, Next.js, Node.js, Express.js, and MongoDB." />
   <meta name="author" content="Govind Pateriya" />
-  <title>Govind Pateriya | Frontend Engineer</title>
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#15120f" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <!-- Apply the theme (dark unless the visitor chose light) before first paint to avoid a flash -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        // Dark by default; light only if the visitor chose it before.
+        var dark = saved !== 'light';
+        var root = document.documentElement;
+        root.classList.toggle('dark', dark);
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        if (!dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f6f2ea');
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Social previews (LinkedIn, WhatsApp, X, Slack…) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Govind Pateriya" />
+  <meta property="og:title" content="Govind Pateriya — MERN Stack Developer Portfolio" />
+  <meta property="og:description"
+    content="MERN Stack Developer building fast, scalable web applications with React.js, Next.js, Node.js and MongoDB." />
+  <meta property="og:locale" content="en_IN" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Govind Pateriya — MERN Stack Developer Portfolio" />
+  <meta name="twitter:description"
+    content="MERN Stack Developer building fast, scalable web applications with React.js, Next.js, Node.js and MongoDB." />
+  <!-- canonical + og:url are injected at build time from SITE_URL (see vite.config.js) -->
+  <!-- SEO:SITE_URL -->
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&family=Instrument+Serif:ital@0;1&display=swap" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Govind Pateriya",
+      "alternateName": "Govind R. Pateriya",
+      "jobTitle": "MERN Stack Developer",
+      "description": "MERN Stack Developer with 3+ years of experience building scalable web applications with React.js, Next.js, Node.js and MongoDB.",
+      "address": { "@type": "PostalAddress", "addressLocality": "Jaipur", "addressCountry": "IN" },
+      "knowsAbout": ["React.js", "Next.js", "Node.js", "Express.js", "MongoDB", "TypeScript", "Web Performance"],
+      "sameAs": [
+        "https://github.com/govindpateriya",
+        "https://www.linkedin.com/in/govind-r-pateriya-97842a218/"
+      ]
+    }
+  </script>
+  <!-- Loading skeleton: painted instantly from HTML, replaced when React mounts -->
+  <style>
+    .boot { --sk: #e9e1d4; --sk-hi: #f4efe7; min-height: 100vh; background: #f6f2ea; }
+    html.dark .boot { --sk: #231e19; --sk-hi: #2e2821; background: #15120f; }
+    html.dark body { background: #15120f; }
+    .boot .sk {
+      display: block; border-radius: 999px;
+      background: linear-gradient(90deg, var(--sk) 25%, var(--sk-hi) 50%, var(--sk) 75%);
+      background-size: 300% 100%; animation: boot-shimmer 1.4s ease-in-out infinite;
+    }
+    @keyframes boot-shimmer { from { background-position: 100% 50%; } to { background-position: 0 50%; } }
+    @media (prefers-reduced-motion: reduce) { .boot .sk { animation: none; } }
+    .boot-nav, .boot-hero { max-width: 64rem; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+    .boot-nav { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+    .boot-row { display: flex; align-items: center; gap: 10px; }
+    .boot-hero { display: flex; flex-direction: column; gap: 36px; padding-top: 112px; }
+    .boot-photo { width: 144px; aspect-ratio: 1; border-radius: 24px !important; }
+    .boot-text { display: flex; flex-direction: column; gap: 14px; }
+    .boot-title { height: 44px; border-radius: 14px !important; }
+    @media (min-width: 640px) { .boot-nav, .boot-hero { padding-left: 32px; padding-right: 32px; } }
+    @media (min-width: 1024px) {
+      .boot-hero { flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 64px; padding-top: 144px; }
+      .boot-photo { width: 340px; aspect-ratio: 4 / 5; flex-shrink: 0; }
+      .boot-text { flex: 1; }
+      .boot-title { height: 56px; }
+    }
+  </style>
 </head>
 
 <body>
-  <div id="root"></div>
+  <noscript>
+    <p style="font-family:sans-serif;padding:2rem">
+      Govind Pateriya — MERN Stack Developer. This site needs JavaScript; reach me at
+      <a href="mailto:govpateriya07@gmail.com">govpateriya07@gmail.com</a>.
+    </p>
+  </noscript>
+  <div id="root">
+    <div class="boot" role="status" aria-label="Loading Govind Pateriya's portfolio">
+      <div class="boot-nav">
+        <div class="boot-row"><span class="sk" style="width:28px;height:28px"></span><span class="sk" style="width:130px;height:12px"></span></div>
+        <div class="boot-row"><span class="sk" style="width:36px;height:36px"></span><span class="sk" style="width:36px;height:36px"></span></div>
+      </div>
+      <div class="boot-hero">
+        <span class="sk boot-photo"></span>
+        <div class="boot-text">
+          <span class="sk" style="width:200px;height:12px;margin-bottom:14px"></span>
+          <span class="sk boot-title" style="width:92%"></span>
+          <span class="sk boot-title" style="width:78%"></span>
+          <span class="sk boot-title" style="width:56%"></span>
+          <span class="sk" style="width:95%;height:12px;margin-top:14px"></span>
+          <span class="sk" style="width:88%;height:12px"></span>
+          <span class="sk" style="width:60%;height:12px"></span>
+          <div class="boot-row" style="margin-top:20px"><span class="sk" style="width:140px;height:44px"></span><span class="sk" style="width:112px;height:44px"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 
