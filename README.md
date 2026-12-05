@@ -63,10 +63,12 @@ npm run lint
 
 The form in the Contact section works without a backend:
 
-- **Direct to inbox (recommended):** get a free access key at [web3forms.com](https://web3forms.com), copy `.env.example` to `.env.local` and set `VITE_WEB3FORMS_KEY`. On Vercel or Netlify, add the same variable in the project settings.
-- **Without a key:** submitting opens the visitor's email app with the message already filled in.
+Messages go straight to your inbox and visitors never leave the page.
 
-It includes inline validation, a spam honeypot, a loading state, success and error states, and an email fallback if sending fails.
+- **No setup (default):** uses [FormSubmit](https://formsubmit.co). The first message sends a one-time "Activate form" email to the address in `src/data/portfolio.js`. Click it once, and every message after that is delivered.
+- **Optional:** get a free access key at [web3forms.com](https://web3forms.com) and set `VITE_WEB3FORMS_KEY` in `.env.local` (or in your host's settings). The form then uses Web3Forms instead.
+
+It also has topic chips, inline validation, a saved draft that survives a refresh, ⌘/Ctrl + Enter to send, a spam honeypot, and loading, success and error states. If sending fails, the draft is kept and an email link is offered.
 
 ## Search engines (SEO)
 

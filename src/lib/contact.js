@@ -1,17 +1,17 @@
 import { profile } from '../data/portfolio';
 
-// Web3Forms delivers form submissions to your inbox without a backend.
-// The access key is designed to be public (it can only send mail *to you*).
-// Get one free at https://web3forms.com and put it in `.env.local`:
-//   VITE_WEB3FORMS_KEY=your-access-key
-const ENDPOINT = 'https://api.web3forms.com/submit';
-const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_KEY;
+// Messages are delivered straight to the inbox — no backend, no email app.
+//
+// - With VITE_WEB3FORMS_KEY set (free at https://web3forms.com), Web3Forms is used.
+// - Otherwise FormSubmit is used with no setup. The very first message triggers a
+//   one-time "Activate form" email to profile.email; click it and every later
+//   message arrives normally.
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY;
 const TIMEOUT_MS = 15000;
 
-/** When false, the form falls back to opening the visitor's email app. */
-export const isDirectSendEnabled = Boolean(ACCESS_KEY);
+export const LIMITS = { name: 80, email: 120, message: 2000, messageMin: 10 };
 
-export const LIMITS = { name: 80, email: 120, subject: 120, message: 2000, messageMin: 10 };
+export const TOPICS = ['Full-time role', 'Freelance project', 'Just saying hi'];
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -27,28 +27,53 @@ export const validateContact = ({ name, email, message }) => {
   return errors;
 };
 
-export const sendContactMessage = async ({ name, email, subject, message }) => {
+const buildRequest = ({ name, email, topic, message }) => {
+  const subject = `${topic || 'New message'} — from ${name.trim()} via portfolio`;
+  if (WEB3FORMS_KEY) {
+    return {
+      url: 'https://api.web3forms.com/submit',
+      body: {
+        access_key: WEB3FORMS_KEY,
+        subject,
+        from_name: `${profile.name} — Portfolio`,
+        name: name.trim(),
+        email: email.trim(),
+        topic,
+        message: message.trim(),
+      },
+    };
+  }
+  return {
+    url: `https://formsubmit.co/ajax/${profile.email}`,
+    body: {
+      _subject: subject,
+      _template: 'table',
+      _captcha: 'false',
+      _replyto: email.trim(),
+      name: name.trim(),
+      email: email.trim(),
+      topic,
+      message: message.trim(),
+    },
+  };
+};
+
+export const sendContactMessage = async (values) => {
+  const { url, body } = buildRequest(values);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   try {
-    const response = await fetch(ENDPOINT, {
+    const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        access_key: ACCESS_KEY,
-        subject: subject.trim() || `New portfolio message from ${name.trim()}`,
-        from_name: `${profile.name} — Portfolio`,
-        name: name.trim(),
-        email: email.trim(),
-        message: message.trim(),
-      }),
+      body: JSON.stringify(body),
       signal: controller.signal,
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.success) {
-      throw new Error(data.message || 'The message could not be sent.');
-    }
+    // Web3Forms returns success: true, FormSubmit returns success: "true".
+    const ok = response.ok && (data.success === true || data.success === 'true');
+    if (!ok) throw new Error(data.message || 'The message could not be sent.');
   } catch (error) {
     if (error.name === 'AbortError') {
       throw new Error('The request timed out. Please try again.', { cause: error });
@@ -62,10 +87,10 @@ export const sendContactMessage = async ({ name, email, subject, message }) => {
   }
 };
 
-/** A pre-filled mailto: link — used as the fallback and as an escape hatch on errors. */
-export const buildMailto = ({ name = '', subject = '', message = '' }) => {
+/** A pre-filled mailto: link — only offered as an escape hatch if sending fails. */
+export const buildMailto = ({ name = '', topic = '', message = '' }) => {
   const params = new URLSearchParams({
-    subject: subject.trim() || `Hello from ${name.trim() || 'your portfolio'}`,
+    subject: `${topic || 'Hello'} — from ${name.trim() || 'your portfolio'}`,
     body: message.trim() ? `${message.trim()}\n\n— ${name.trim()}` : '',
   });
   // URLSearchParams encodes spaces as "+", which mail apps show literally.
